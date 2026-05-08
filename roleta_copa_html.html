@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Roleta Copa · Instituto Mix Ituiutaba</title>
+<meta name="description" content="Gire a roleta e descubra seu desconto exclusivo no Instituto Mix de Ituiutaba!"/>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{min-height:100vh;font-family:'Segoe UI',Arial,sans-serif;background:#0d3d0d}
+  body{display:flex;flex-direction:column;align-items:center}
+
+  .stars-bg{
+    position:fixed;top:0;left:0;width:100%;height:100%;
+    background:radial-gradient(ellipse at top,#1a5c1a 0%,#0d3d0d 50%,#1a1a00 100%);
+    z-index:0;pointer-events:none;
+  }
+  .star{position:absolute;border-radius:50%;background:#F5C800;animation:twinkle 3s infinite alternate}
+  @keyframes twinkle{from{opacity:0.2}to{opacity:0.8}}
+
+  .page{position:relative;z-index:1;width:100%;max-width:480px;min-height:100vh;display:flex;flex-direction:column}
+
+  /* HEADER */
+  .header{
+    background:#F5C800;
+    padding:14px 20px 10px;
+    display:flex;align-items:center;justify-content:center;gap:12px;
+    border-bottom:4px solid #1a5c1a;
+    box-shadow:0 2px 12px rgba(0,0,0,0.3);
+  }
+  .logo-circle{
+    width:52px;height:52px;background:#1a5c1a;border-radius:50%;
+    display:flex;align-items:center;justify-content:center;
+    font-size:26px;border:2px solid #fff;flex-shrink:0;
+  }
+  .header-text h1{font-size:17px;font-weight:800;color:#0d3d0d;line-height:1.1;text-transform:uppercase;letter-spacing:0.5px}
+  .header-text p{font-size:11px;color:#1a5c1a;font-weight:700;letter-spacing:1px;text-transform:uppercase;margin-top:2px}
+
+  .trophy-bar{
+    background:#0a2e0a;
+    display:flex;align-items:center;justify-content:center;gap:8px;
+    padding:7px 16px;font-size:11px;color:#F5C800;
+    font-weight:700;letter-spacing:1.5px;text-transform:uppercase;
+  }
+
+  /* CONTENT */
+  .content{padding:20px 16px 28px;display:flex;flex-direction:column;align-items:center;gap:18px;flex:1}
+
+  .promo-title{
+    text-align:center;color:#F5C800;font-size:24px;font-weight:900;
+    text-transform:uppercase;letter-spacing:1px;line-height:1.2;
+    text-shadow:0 2px 10px rgba(0,0,0,0.5);
+  }
+  .promo-sub{
+    color:rgba(255,255,255,0.9);font-size:14px;text-align:center;
+    max-width:340px;line-height:1.6;
+  }
+
+  /* ROLETA */
+  .wheel-wrap{position:relative;width:300px;height:300px;filter:drop-shadow(0 8px 28px rgba(0,0,0,0.7))}
+  #wheelCanvas{width:300px;height:300px;border-radius:50%}
+  .pointer{
+    position:absolute;top:-16px;left:50%;transform:translateX(-50%);
+    width:0;height:0;
+    border-left:16px solid transparent;border-right:16px solid transparent;border-top:32px solid #F5C800;
+    filter:drop-shadow(0 2px 4px rgba(0,0,0,0.5));z-index:10;
+  }
+  .pointer-shadow{
+    position:absolute;top:-12px;left:50%;transform:translateX(-50%);
+    width:0;height:0;
+    border-left:18px solid transparent;border-right:18px solid transparent;border-top:34px solid rgba(0,0,0,0.3);
+    z-index:9;
+  }
+
+  /* FORM */
+  .form-box{
+    background:rgba(255,255,255,0.07);border:1px solid rgba(245,200,0,0.4);
+    border-radius:14px;padding:16px 18px;width:100%;max-width:340px;
+  }
+  .form-box h3{color:#F5C800;font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:1px;margin-bottom:12px}
+  .form-box input{
+    width:100%;padding:10px 12px;border-radius:8px;border:1px solid rgba(245,200,0,0.4);
+    background:rgba(0,0,0,0.3);color:#fff;font-size:14px;margin-bottom:10px;outline:none;
+    transition:border 0.2s;
+  }
+  .form-box input::placeholder{color:rgba(255,255,255,0.4)}
+  .form-box input:focus{border-color:#F5C800}
+  .form-box input:last-of-type{margin-bottom:0}
+
+  /* BOTÕES */
+  .spin-btn{
+    background:#F5C800;color:#0d3d0d;border:none;
+    padding:15px 44px;font-size:17px;font-weight:900;
+    border-radius:40px;cursor:pointer;text-transform:uppercase;letter-spacing:1px;
+    box-shadow:0 4px 20px rgba(245,200,0,0.5);transition:transform 0.1s,box-shadow 0.1s;
+    width:100%;max-width:340px;
+  }
+  .spin-btn:hover{transform:scale(1.03);box-shadow:0 6px 28px rgba(245,200,0,0.7)}
+  .spin-btn:disabled{opacity:0.45;cursor:not-allowed;transform:none}
+
+  /* RESULTADO */
+  .result-box{
+    display:none;background:#F5C800;color:#0d3d0d;
+    border-radius:18px;padding:20px 30px;text-align:center;
+    max-width:340px;width:100%;animation:popIn 0.45s cubic-bezier(0.175,0.885,0.32,1.275);
+    box-shadow:0 8px 32px rgba(245,200,0,0.4);
+  }
+  .result-box.show{display:block}
+  .result-box .tag{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;margin-bottom:4px;opacity:0.7}
+  .result-box .discount{font-size:64px;font-weight:900;line-height:1;color:#0d3d0d}
+  .result-box .desc{font-size:14px;margin-top:8px;font-weight:600;opacity:0.85}
+
+  .cta-btn{
+    display:none;background:#1a5c1a;color:#F5C800;
+    border:2px solid #F5C800;padding:14px 32px;
+    border-radius:40px;font-size:15px;font-weight:800;cursor:pointer;
+    text-transform:uppercase;letter-spacing:0.5px;
+    text-decoration:none;text-align:center;
+    width:100%;max-width:340px;
+    transition:background 0.2s;
+  }
+  .cta-btn.show{display:block}
+  .cta-btn:hover{background:#245c24}
+
+  /* REGRAS */
+  .rules{
+    background:rgba(255,255,255,0.06);border:1px solid rgba(245,200,0,0.25);
+    border-radius:12px;padding:14px 18px;max-width:340px;width:100%;
+  }
+  .rules p{font-size:12px;color:rgba(255,255,255,0.75);line-height:1.8}
+  .rules strong{color:#F5C800}
+
+  /* FOOTER */
+  .footer{
+    background:#0a2e0a;border-top:3px solid #F5C800;
+    padding:12px;text-align:center;font-size:11px;color:rgba(255,255,255,0.45);
+  }
+
+  @keyframes popIn{from{transform:scale(0.6);opacity:0}to{transform:scale(1);opacity:1}}
+
+  /* MODAL BLOQUEIO */
+  .modal-overlay{
+    display:none;position:fixed;top:0;left:0;width:100%;height:100%;
+    background:rgba(0,0,0,0.75);z-index:100;
+    align-items:center;justify-content:center;
+  }
+  .modal-overlay.show{display:flex}
+  .modal{
+    background:#F5C800;border-radius:20px;padding:30px 28px;
+    max-width:320px;width:90%;text-align:center;
+    animation:popIn 0.4s ease;
+  }
+  .modal h2{font-size:20px;font-weight:900;color:#0d3d0d;margin-bottom:8px}
+  .modal p{font-size:14px;color:#1a5c1a;font-weight:600;line-height:1.5}
+  .modal .ball{font-size:48px;margin-bottom:12px}
+</style>
+</head>
+<body>
+
+<div class="stars-bg" id="starsBg"></div>
+
+<div class="page">
+
+  <div class="header">
+    <div class="logo-circle">⚽</div>
+    <div class="header-text">
+      <h1>Instituto Mix de Ituiutaba</h1>
+      <p>Campanha especial · Copa do Desconto</p>
+    </div>
+  </div>
+
+  <div class="trophy-bar">🏆 Roleta Especial &nbsp;·&nbsp; Gire e Ganhe &nbsp;·&nbsp; 2026 🏆</div>
+
+  <div class="content">
+
+    <div class="promo-title">Gire a Roleta e<br>Descubra Seu Desconto!</div>
+    <p class="promo-sub">Oportunidade especial para regularizar suas parcelas em atraso com condições exclusivas. Apenas um giro por aluno!</p>
+
+    <div class="wheel-wrap">
+      <div class="pointer-shadow"></div>
+      <div class="pointer"></div>
+      <canvas id="wheelCanvas" width="600" height="600"></canvas>
+    </div>
+
+    <div class="form-box" id="formBox">
+      <h3>📋 Seus dados para girar</h3>
+      <input type="text" id="inputNome" placeholder="Seu nome completo" maxlength="80"/>
+      <input type="tel" id="inputCPF" placeholder="CPF (apenas números)" maxlength="14"/>
+    </div>
+
+    <button class="spin-btn" id="spinBtn">⚽ Girar Roleta</button>
+
+    <div class="result-box" id="resultBox">
+      <div class="tag">🎉 Parabéns! Você ganhou</div>
+      <div class="discount" id="resultDiscount">70%</div>
+      <div class="desc">de desconto na regularização!<br>Fale agora com o financeiro e ative!</div>
+    </div>
+
+    <!-- Substitua o número abaixo pelo WhatsApp do financeiro -->
+    <a class="cta-btn" id="ctaBtn" href="#" target="_blank">📲 Falar com o Financeiro via WhatsApp</a>
+
+    <div class="rules">
+      <p>
+        <strong>⚽ Como funciona:</strong><br>
+        1. Preencha seus dados<br>
+        2. Clique em "Girar Roleta"<br>
+        3. Veja seu desconto exclusivo<br>
+        4. Clique no botão e ative com o financeiro!<br><br>
+        <strong>⚠️ Importante:</strong> Cada aluno tem direito a apenas um giro. Descontos válidos por tempo limitado. Promoção exclusiva para alunos do Instituto Mix Ituiutaba.
+      </p>
+    </div>
+
+  </div>
+
+  <div class="footer">© 2026 Instituto Mix de Ituiutaba · Todos os direitos reservados</div>
+</div>
+
+<!-- Modal já girou -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal">
+    <div class="ball">⚽</div>
+    <h2>Você já girou!</h2>
+    <p>Cada aluno tem direito a apenas um giro.<br>Entre em contato com o financeiro para ativar seu desconto.</p>
+  </div>
+</div>
+
+<script>
+// ─── CONFIGURAÇÕES ─────────────────────────────────────────
+const WHATSAPP_NUMBER = '5534XXXXXXXXX'; // ← Substitua pelo número do financeiro (ex: 5534999990000)
+const WHATSAPP_MSG    = (nome, desc) =>
+  `Olá! Sou aluno do Instituto Mix de Ituiutaba.%0AMeu nome é *${nome}* e girei a roleta da campanha Copa do Desconto.%0AGanhei *${desc} de desconto*! Quero ativar meu benefício. 😊`;
+// ───────────────────────────────────────────────────────────
+
+const segments = [
+  {label:'50%', color:'#1a7a1a', text:'#F5C800'},
+  {label:'75%', color:'#F5C800', text:'#0d3d0d'},
+  {label:'60%', color:'#145214', text:'#F5C800'},
+  {label:'80%', color:'#e6b800', text:'#0d3d0d'},
+  {label:'50%', color:'#1a7a1a', text:'#F5C800'},
+  {label:'70%', color:'#F5C800', text:'#0d3d0d'},
+  {label:'60%', color:'#145214', text:'#F5C800'},
+  {label:'75%', color:'#e6b800', text:'#0d3d0d'},
+  {label:'50%', color:'#1a7a1a', text:'#F5C800'},
+  {label:'80%', color:'#F5C800', text:'#0d3d0d'},
+];
+
+const canvas = document.getElementById('wheelCanvas');
+const ctx    = canvas.getContext('2d');
+const W = canvas.width, H = canvas.height;
+const cx = W/2, cy = H/2, r = W/2 - 12;
+const arc = (2*Math.PI)/segments.length;
+let angle = 0, spinning = false;
+
+// Estrelas no fundo
+const bg = document.getElementById('starsBg');
+for(let i=0;i<40;i++){
+  const s = document.createElement('div');
+  s.className='star';
+  s.style.cssText=`width:${Math.random()*3+1}px;height:${Math.random()*3+1}px;top:${Math.random()*100}%;left:${Math.random()*100}%;animation-delay:${Math.random()*3}s;animation-duration:${2+Math.random()*3}s`;
+  bg.appendChild(s);
+}
+
+function drawWheel(rot){
+  ctx.clearRect(0,0,W,H);
+
+  // Anel externo decorativo
+  ctx.beginPath();
+  ctx.arc(cx,cy,r+8,0,2*Math.PI);
+  ctx.strokeStyle='#F5C800';
+  ctx.lineWidth=6;
+  ctx.stroke();
+
+  segments.forEach((seg,i)=>{
+    const s=rot+i*arc, e=s+arc;
+    ctx.beginPath();
+    ctx.moveTo(cx,cy);
+    ctx.arc(cx,cy,r,s,e);
+    ctx.closePath();
+    ctx.fillStyle=seg.color;
+    ctx.fill();
+    ctx.strokeStyle='#fff';
+    ctx.lineWidth=2;
+    ctx.stroke();
+
+    // Texto do desconto
+    ctx.save();
+    ctx.translate(cx,cy);
+    ctx.rotate(s+arc/2);
+    ctx.textAlign='right';
+    ctx.fillStyle=seg.text;
+    ctx.font=`900 42px 'Segoe UI', Arial, sans-serif`;
+    ctx.fillText(seg.label, r-20, 16);
+    ctx.restore();
+
+    // Linha divisória dourada
+    ctx.save();
+    ctx.translate(cx,cy);
+    ctx.rotate(s);
+    ctx.beginPath();
+    ctx.moveTo(20,0);ctx.lineTo(r,0);
+    ctx.strokeStyle='rgba(255,255,255,0.3)';
+    ctx.lineWidth=1.5;
+    ctx.stroke();
+    ctx.restore();
+  });
+
+  // Centro
+  ctx.beginPath();
+  ctx.arc(cx,cy,52,0,2*Math.PI);
+  ctx.fillStyle='#0d3d0d';
+  ctx.fill();
+  ctx.strokeStyle='#F5C800';
+  ctx.lineWidth=5;
+  ctx.stroke();
+
+  ctx.font=`900 28px 'Segoe UI', Arial, sans-serif`;
+  ctx.fillStyle='#F5C800';
+  ctx.textAlign='center';
+  ctx.textBaseline='middle';
+  ctx.fillText('⚽',cx,cy);
+}
+
+drawWheel(angle);
+
+// Validação simples de CPF (formato)
+function fmtCPF(v){
+  v=v.replace(/\D/g,'').slice(0,11);
+  if(v.length>9) v=v.replace(/(\d{3})(\d{3})(\d{3})(\d{0,2})/,'$1.$2.$3-$4');
+  else if(v.length>6) v=v.replace(/(\d{3})(\d{3})(\d{0,3})/,'$1.$2.$3');
+  else if(v.length>3) v=v.replace(/(\d{3})(\d{0,3})/,'$1.$2');
+  return v;
+}
+function fmtTel(v){
+  v=v.replace(/\D/g,'').slice(0,11);
+  if(v.length>10) v=v.replace(/(\d{2})(\d{5})(\d{4})/,'($1) $2-$3');
+  else if(v.length>6) v=v.replace(/(\d{2})(\d{4})(\d{0,4})/,'($1) $2-$3');
+  else if(v.length>2) v=v.replace(/(\d{2})(\d{0,5})/,'($1) $2');
+  return v;
+}
+
+document.getElementById('inputCPF').addEventListener('input',function(){this.value=fmtCPF(this.value)});
+document.getElementById('inputTel').addEventListener('input',function(){this.value=fmtTel(this.value)});
+
+// Chave localStorage para controle de 1 giro
+const STORAGE_KEY='imitu_roleta_girou';
+
+document.getElementById('spinBtn').addEventListener('click',()=>{
+  if(spinning) return;
+
+  if(localStorage.getItem(STORAGE_KEY)){
+    document.getElementById('modalOverlay').classList.add('show');
+    return;
+  }
+
+  const nome = document.getElementById('inputNome').value.trim();
+  const cpf  = document.getElementById('inputCPF').value.trim();
+  const tel  = document.getElementById('inputTel').value.trim();
+
+  if(!nome){ alert('Por favor, informe seu nome.'); return; }
+  if(cpf.replace(/\D/g,'').length < 11){ alert('Por favor, informe um CPF válido.'); return; }
+
+
+  spinning=true;
+  document.getElementById('spinBtn').disabled=true;
+  document.getElementById('formBox').style.opacity='0.5';
+  document.getElementById('formBox').style.pointerEvents='none';
+
+  const extra = (6+Math.floor(Math.random()*5))*2*Math.PI;
+  const stop  = Math.random()*2*Math.PI;
+  const total = extra+stop;
+  const dur   = 4500;
+  const t0    = performance.now();
+  const a0    = angle;
+
+  function ease(t){return 1-Math.pow(1-t,4)}
+
+  function animate(now){
+    const p=Math.min((now-t0)/dur,1);
+    angle=a0+total*ease(p);
+    drawWheel(angle);
+    if(p<1){requestAnimationFrame(animate)}
+    else{
+      spinning=false;
+      const norm=(((-angle-Math.PI/2)%(2*Math.PI))+(2*Math.PI))%(2*Math.PI);
+      const idx=Math.floor(norm/arc)%segments.length;
+      const winner=segments[idx];
+      document.getElementById('resultDiscount').textContent=winner.label;
+      document.getElementById('resultBox').classList.add('show');
+
+      const waLink=`https://wa.me/${WHATSAPP_NUMBER}?text=${WHATSAPP_MSG(nome,winner.label)}`;
+      const cta=document.getElementById('ctaBtn');
+      cta.href=waLink;
+      cta.classList.add('show');
+
+      localStorage.setItem(STORAGE_KEY,'1');
+      document.getElementById('resultBox').scrollIntoView({behavior:'smooth',block:'center'});
+    }
+  }
+  requestAnimationFrame(animate);
+});
+</script>
+</body>
+</html>
